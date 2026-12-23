@@ -1,0 +1,41 @@
+# Personal instructions (apply to every Claude Code session)
+
+## Style skills: invoke before the work they cover
+
+The full guidelines live as skills in `~/.claude/skills/`. Invoke the skill with the Skill tool
+before starting the matching work, every time (they are not preloaded):
+
+- `code-dev`: before writing or restructuring any analysis script, pipeline step, or README.
+- `statistics`: before running any statistical test or writing up results / `CONCLUSIONS.txt`.
+- `visualization`: before writing any plotting code.
+
+Core rules that always apply, even for quick edits:
+
+- Parameters (`core_path`, `output_path`, thresholds, palettes, seeds) at the top of scripts;
+  `#%%` cell separators; outputs under `analysis/NN.name/{plots,data,tables}`; helpers in `src/`.
+- Non-parametric tests by default; always correct for multiple testing (BH by default) and report
+  raw and corrected p-values plus effect sizes; don't overinterpret.
+- Every figure: save pdf + png + `<stem>_data.tsv`, behind `if save_plots:`; all fonts >= 14;
+  two categories = `#CCCCCC` / `#404040`; `Blues` for one-signed, `bwr` centred at 0 for diverging.
+- Never delete files; archive superseded scripts and data instead.
+
+## Python formatting (PEP8)
+
+- A PostToolUse hook runs `ruff format` and `ruff check` on every `.py` file written or edited and
+  feeds lint findings back. For files changed outside Write/Edit, run `ruff format <file>` and
+  `ruff check <file>` manually.
+
+## No lab-specific content in pushed code
+
+- Nothing pushed may contain lab, cluster, or personal content: cluster storage/home paths,
+  usernames, personal names or emails, collaborator or study names. Use placeholders
+  (`/path/to/...`, `<partition>`, `<your_email>`) or env vars instead.
+- A PreToolUse hook runs `~/.claude/tools/check_no_lab_specific_content.py` before every
+  `git commit` and `git push` and blocks on any hit. Fix the content; only add an allowlist entry
+  (repo `tools/lab_specific_allowlist.txt` or `.lab_specific_allowlist`) for legitimate hits such
+  as authorship metadata, with a comment explaining why.
+
+## Software on the cluster
+
+- Check the module system before assuming a tool is missing (e.g. `module spider <tool>` on Lmod
+  clusters). Each Bash call starts a fresh shell, so load modules in the same command that uses them.

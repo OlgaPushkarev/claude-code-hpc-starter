@@ -1,0 +1,110 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/format_python.sh",
+            "timeout": 60,
+            "statusMessage": "Formatting and linting Python with ruff"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/guard_lab_content.sh",
+            "timeout": 120
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/tools/python_delete_guard.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(//path/to/your/project/folder/**)",
+      "Bash(ls *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(du *)",
+      "Bash(cat *)",
+      "Bash(zcat *)",
+      "Bash(grep *)",
+      "Bash(sort *)",
+      "Bash(sacct *)",
+      "Bash(squeue *)",
+      "Bash(scontrol show *)",
+      "Bash(module spider *)",
+      "Bash(ml spider *)",
+      "Bash(module load *)",
+      "Bash(ml load *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(python3 *)",
+      "Bash(Rscript -e ' *)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.biorxiv.org)",
+      "WebFetch(domain:pmc.ncbi.nlm.nih.gov)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git -C * push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr close *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr review *)",
+      "Bash(git checkout *)",
+      "Bash(git rebase *)"
+    ],
+    "deny": [
+      "Read(//path/to/a/restricted/folder/**)"
+    ]
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(squeue:*)",
+      "Bash(sacct:*)",
+      "Bash(scontrol show:*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(scancel:*)",
+      "Bash(git push:*)"
+    ],
+    "environment": [
+      "$defaults",
+      "**Host**: shared HPC cluster with Slurm (login and compute nodes; sbatch/srun/squeue/sacct/scontrol/scancel) and a shared filesystem; not a sealed container. Follow the cluster's usage policy for automated tools.",
+      "**Source control**: the user's and lab's GitHub accounts. Treat any repo as possibly public unless a visibility check shows private.",
+      "**Lab-content rule**: nothing pushed may contain cluster paths, usernames, personal names/emails, collaborator or study names; a PreToolUse hook enforces it on git commit/push.",
+      "**Sensitive data**: patient/genomic data folders must not be read or copied without an explicit request. Public paste/gist services are outside the trust boundary.",
+      "**Routine and safe**: Slurm job submission and monitoring, ruff format/check, reading under the user's project folders, conda env inspection.",
+      "**Destructive (confirm with the user first)**: deleting or overwriting data, scancel, git push, creating/merging PRs, posting messages to Slack or other services."
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/hooks/statusline.sh"
+  }
+}

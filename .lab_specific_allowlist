@@ -1,0 +1,4 @@
+# LICENSE names the copyright holder on purpose (authorship metadata).
+path: LICENSE
+# The guard script contains the detection patterns and env var names themselves.
+path: tools/check_no_lab_specific_content.py
